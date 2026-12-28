@@ -1,122 +1,115 @@
 export interface Project {
   id: string
-  number: string
   title: string
-  subtitle: string
-  description: string
-  longDescription: string[]
+  kind: string
+  text: string
   tech: string[]
-  github?: string
+  credit?: string
+  source: string
   live?: string
-  category: 'systems' | 'quant' | 'ai' | 'fullstack'
-  featured?: boolean
-  backtest?: string
-  backtestDisclaimer?: string
 }
 
-export const projects: Project[] = [
+const gh = 'https://github.com/NillanjanSingh'
+
+/** Every id has matching artwork in components/Art.tsx. */
+export const featured: Project[] = [
   {
     id: 'vecs',
-    number: '01',
-    title: 'VECS',
-    subtitle: 'High-Performance C++ Vector Store',
-    description: 'An out-of-core vector search engine built from scratch in C++, designed to perform vector search without requiring the entire dataset to reside in RAM.',
-    longDescription: [
-      'POSIX mmap for out-of-core data access with zero-copy text serialization',
-      'llama.cpp embedding pipeline with thread-local model instances',
-      'Custom thread pool for concurrent query processing',
-      'HNSW approximate nearest-neighbor search with dynamic multi-layer graph',
-      'Fine-grained node locking for concurrent graph mutations',
-    ],
-    tech: ['C++', 'CMake', 'POSIX', 'llama.cpp', 'HNSW'],
-    github: 'https://github.com/NillanjanSingh/vecs',
-    category: 'systems',
-    featured: true,
+    title: 'vecs',
+    kind: 'Vector store in C++, built from scratch',
+    text: 'Semantic search over files larger than memory. Text is embedded with llama.cpp, indexed in a hand-written HNSW graph with a lock per node, and paged in through mmap.',
+    tech: ['C++23', 'llama.cpp', 'HNSW', 'mmap'],
+    source: `${gh}/vecs`,
+  },
+  {
+    id: 'dealer',
+    title: 'Quant Dealer Bot',
+    kind: 'Market making for Inter IIT Tech Meet 15.0',
+    text: "Our team's solution to the IMC Trading problem. It quotes prices to customers against rival bots and hedges what it wins, over nine rounds that grew from 2 products to 300.",
+    tech: ['Python', 'Market making', 'Optimisation'],
+    credit: 'Team project',
+    source: `${gh}/quant-dealer-bot`,
   },
   {
     id: 'verse',
-    number: '02',
     title: 'VERSE',
-    subtitle: 'RISC-V Architecture Simulator',
-    description: 'A cycle-accurate RISC-V RV32IM simulator built in Rust, implementing a five-stage processor pipeline and a configurable memory hierarchy.',
-    longDescription: [
-      'Cycle-accurate 5-stage pipeline: Fetch → Decode → Execute → Memory → Writeback',
-      'RV32IM ISA with full integer and multiply/divide support',
-      'Dynamic memory layout, MMIO, and custom macro-assembler',
-      'Pseudo-instruction expansion and strict 32-bit little-endian machine code',
-      'L1 instruction cache, L1 data cache, L2 cache, and virtual memory trace replay',
-      'Reproducible development environment via Nix',
-    ],
-    tech: ['Rust', 'RISC-V', 'Computer Architecture', 'Nix'],
-    github: 'https://github.com/NillanjanSingh/verse',
-    category: 'systems',
-    featured: true,
+    kind: 'RISC-V processor simulator in Rust',
+    text: 'A cycle-accurate RV32IM machine with a five-stage pipeline, its own macro-assembler, two levels of cache and virtual memory. It assembles to real machine code and runs that.',
+    tech: ['Rust', 'RISC-V', 'Nix'],
+    credit: 'With Piyush Katkar',
+    source: `${gh}/verse`,
+  },
+  {
+    id: 'leads',
+    title: 'Lead Triage',
+    kind: 'Messy messages in, sorted leads out',
+    text: 'An LLM extracts the details, live DNS and HTTP checks verify the company, and plain code makes the routing decision. Anything doubtful goes to a human. 324 backend tests.',
+    tech: ['FastAPI', 'PostgreSQL', 'React', 'Gemini'],
+    source: `${gh}/lead-intake-triage-pipeline`,
+    live: 'https://lead-intake-triage-pipeline.netlify.app/',
+  },
+  {
+    id: 'overnight',
+    title: 'Overnight Returns',
+    kind: 'Forecasts close-to-open moves for 208 NSE stocks',
+    text: 'Uses only what was known by 15:30 each day. 107% net return out of sample after 15 bps per round trip, May 2025 to June 2026. This is a backtest, not live performance.',
+    tech: ['Python', 'Pandas', 'SciPy', 'Scikit-learn'],
+    source: `${gh}/overnight-return-predictor`,
+  },
+  {
+    id: 'iv',
+    title: 'Implied Volatility',
+    kind: 'A neural network for Nifty 50 options',
+    text: "Learns the shape of the volatility smile relative to each day's median, so calm and turbulent markets share one model.",
+    tech: ['Python', 'PyTorch', 'NumPy'],
+    source: `${gh}/implied-volatility-predictor`,
+  },
+]
+
+export const others: Project[] = [
+  {
+    id: 'city',
+    title: "Mayor's Terminal",
+    kind: 'A physical board game run by a microcontroller',
+    text: 'An ESP32 reads the spinner and RFID cards and keeps score for four rival cities. A Flutter app on each phone follows along live over WebSockets.',
+    tech: ['Flutter', 'ESP32', 'WebSockets'],
+    credit: 'Team project, I worked on the app',
+    source: `${gh}/ecology-project`,
   },
   {
     id: 'legalease',
-    number: '03',
     title: 'LegalEase',
-    subtitle: 'AI-Powered Legal Awareness App',
-    description: 'A mobile application designed to make constitutional law awareness more accessible through an AI-powered conversational interface.',
-    longDescription: [
-      'Flutter frontend with custom UI components and persistent conversation state',
-      'Retrieval-Augmented Generation over constitutional law documents',
-      'LLM API integration with fallback mechanisms for fault tolerance',
-      'Firebase Google authentication and session management',
-    ],
-    tech: ['Flutter', 'Dart', 'Firebase', 'LLM APIs', 'RAG'],
-    github: 'https://github.com/SoftwareEnggProjectsIITT/AppDevProject', // Add when available
-    category: 'ai',
-    featured: true,
+    kind: 'Constitutional law in plain language',
+    text: 'Ask a question about your rights and get an answer grounded in the legal text, with a fallback when an LLM provider is down.',
+    tech: ['Flutter', 'Firebase', 'RAG'],
+    credit: 'Team project',
+    source: 'https://github.com/SoftwareEnggProjectsIITT/AppDevProject',
   },
   {
     id: 'unisphere',
-    number: '04',
     title: 'Unisphere',
-    subtitle: 'Real-Time Community Platform',
-    description: 'A full-stack real-time community platform designed around scalable campus communication.',
-    longDescription: [
-      'Scalable server/channel ecosystem with low-latency messaging',
-      'Real-time file sharing and infinite scrolling via Socket.io',
-      'Audio/video conferencing powered by LiveKit',
-      'PostgreSQL with Prisma ORM for type-safe data access',
-    ],
-    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Socket.io', 'LiveKit'],
-    github: 'https://github.com/SoftwareEnggProjectsIITT/unisphere',
-    category: 'fullstack',
+    kind: 'Real-time platform for campus communities',
+    text: 'Servers, channels, file sharing, and voice and video calls.',
+    tech: ['Next.js', 'Socket.io', 'LiveKit', 'Prisma'],
+    credit: 'Team project',
+    source: 'https://github.com/SoftwareEnggProjectsIITT/unisphere',
   },
   {
-    id: 'iv-predictor',
-    number: '05',
-    title: 'Implied Volatility Predictor',
-    subtitle: 'Machine Learning for Options',
-    description: 'A machine learning pipeline for predicting implied volatility in options markets, focused on capturing nonlinear market dynamics and producing robust volatility surface models.',
-    longDescription: [
-      'Historical options data ingestion with feature analysis',
-      'Nonlinear ML modeling for volatility surface construction',
-      'Prediction error optimization and quantitative risk management',
-      'PyTorch-based deep learning alongside classical sklearn baselines',
-    ],
-    tech: ['Python', 'Pandas', 'NumPy', 'Scikit-learn', 'PyTorch'],
-    github: 'https://github.com/NillanjanSingh/implied-volatility-predictor',
-    category: 'quant',
+    id: 'attorneys',
+    title: 'AttorneysInRAGs',
+    kind: 'Checks terms of service against Indian law',
+    text: 'Scores documents against 111 rules using keyword filters, embedding search and a local Mistral model.',
+    tech: ['Python', 'ChromaDB', 'Ollama', 'TypeScript'],
+    credit: 'Team project, I added the browser extension',
+    source: 'https://github.com/Quantum-Codes/AttorneysInRAGs',
   },
   {
-    id: 'overnight-return',
-    number: '06',
-    title: 'Overnight Return Predictor',
-    subtitle: 'Systematic Equity Prediction',
-    description: 'A leakage-free quantitative pipeline designed to forecast overnight equity gaps across a broad universe of assets.',
-    longDescription: [
-      '208 assets with intraday data and lazy loading for memory efficiency',
-      'Feature engineering: OLS, Logistic Regression, EWMA, rolling kurtosis',
-      'Tail-risk confidence scoring and next-open execution simulation',
-      'Transaction-cost modeling at 15 bps round-trip with out-of-sample evaluation',
-    ],
-    tech: ['Python', 'Pandas', 'NumPy', 'SciPy', 'Scikit-learn'],
-    github: 'https://github.com/NillanjanSingh/overnight-return-predictor',
-    category: 'quant',
-    backtest: '107% out-of-sample net return (May 2025 – Jul 2026)',
-    backtestDisclaimer: 'Backtest result — not live investment performance',
+    id: 'adaptive',
+    title: 'Adaptive Software Framework',
+    kind: 'Helps apps switch off what nobody uses',
+    text: 'A 23-document guide, written for coding agents, for adding lightweight feature flags to an existing app.',
+    tech: ['JavaScript', 'Express', 'Agents'],
+    credit: 'Team project, I added the existing-codebase demo',
+    source: 'https://github.com/Quantum-Codes/adaptive-software-framework',
   },
 ]
