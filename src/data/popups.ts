@@ -44,6 +44,13 @@ export const popups: Record<string, Popup> = {
     x: 0.9,
     y: 0.02,
   },
+  charged: {
+    title: 'Developer battery is fine.',
+    text: 'This will not last.',
+    buttons: [['Good to know']],
+    x: 0.9,
+    y: 0.02,
+  },
   ignored: {
     title: 'Noted.',
     text: 'Running on spite until further notice.',

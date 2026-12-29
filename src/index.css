@@ -836,7 +836,7 @@ dd {
   }
 }
 
-.dock .running::after {
+.dock .active::after {
   content: '';
   position: absolute;
   bottom: 0;

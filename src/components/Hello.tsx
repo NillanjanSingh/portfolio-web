@@ -23,7 +23,12 @@ export function Hello({ quick, onRegret, onDone, onOpen }: Props) {
   calls.current = { onRegret, onDone }
 
   useEffect(() => {
-    if (quick) return
+    if (quick) {
+      // A restart can land here halfway through the typing.
+      setText(FINAL)
+      setDoomed(0)
+      return
+    }
     let gone = false
     const wait = (ms: number) => new Promise<void>((go, stop) => window.setTimeout(() => (gone ? stop() : go()), ms))
     const run = async () => {

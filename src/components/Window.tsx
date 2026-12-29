@@ -7,6 +7,12 @@ export interface Frame {
   h?: number
 }
 
+/** Always leave enough of the title bar on screen, and clear of the dock, to grab again. */
+export const keep = (x: number, y: number, w: number) => ({
+  x: Math.min(window.innerWidth - 90, Math.max(130 - w, x)),
+  y: Math.max(38, Math.min(window.innerHeight - 156, y)),
+})
+
 interface Props {
   title: string
   kind: string
@@ -14,8 +20,8 @@ interface Props {
   z: number
   top: boolean
   big: boolean
-  /** Move keyboard focus here on opening. Popups that open by themselves must not. */
-  focus: boolean
+  /** Moves keyboard focus here whenever it goes up. Popups that open by themselves stay at 0. */
+  focus: number
   onFocus: () => void
   onMove: (x: number, y: number) => void
   onBig: () => void
@@ -28,7 +34,10 @@ export function Window({ title, kind, frame, z, top, big, focus, onFocus, onMove
   const alert = kind === 'alert'
 
   useEffect(() => {
-    if (focus && !el.current!.contains(document.activeElement)) el.current!.focus({ preventScroll: true })
+    const box = el.current!
+    if (!focus || box.contains(document.activeElement)) return
+    const target = box.querySelector<HTMLElement>('[data-focus]') ?? box
+    target.focus({ preventScroll: true })
   }, [focus])
 
   const drag = (e: React.PointerEvent<HTMLElement>) => {
@@ -38,16 +47,17 @@ export function Window({ title, kind, frame, z, top, big, focus, onFocus, onMove
     const dx = e.clientX - box.offsetLeft
     const dy = e.clientY - box.offsetTop
     bar.setPointerCapture(e.pointerId)
+    let to: { x: number; y: number } | undefined
     const move = (m: PointerEvent) => {
-      // Always leave enough of the title bar on screen to grab again.
-      box.style.left = `${Math.min(window.innerWidth - 90, Math.max(90 - box.offsetWidth, m.clientX - dx))}px`
-      box.style.top = `${Math.min(window.innerHeight - 60, Math.max(38, m.clientY - dy))}px`
+      to = keep(m.clientX - dx, m.clientY - dy, box.offsetWidth)
+      box.style.left = `${to.x}px`
+      box.style.top = `${to.y}px`
     }
     const done = () => {
       bar.removeEventListener('pointermove', move)
       bar.removeEventListener('pointerup', done)
       bar.removeEventListener('pointercancel', done)
-      onMove(parseFloat(box.style.left), parseFloat(box.style.top))
+      if (to) onMove(to.x, to.y)
     }
     bar.addEventListener('pointermove', move)
     bar.addEventListener('pointerup', done)

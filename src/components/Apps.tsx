@@ -108,10 +108,17 @@ export function Results() {
   )
 }
 
+/** Outlives the window, so closing it by accident does not lose the message. */
+const draft = { subject: '', message: '' }
+
 export function Contact() {
-  const [subject, setSubject] = useState('')
-  const [message, setMessage] = useState('')
+  const [subject, setSubject] = useState(draft.subject)
+  const [message, setMessage] = useState(draft.message)
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    Object.assign(draft, { subject, message })
+  }, [subject, message])
 
   const send = (e: React.FormEvent) => {
     e.preventDefault()

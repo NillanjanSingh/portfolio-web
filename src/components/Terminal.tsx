@@ -35,9 +35,6 @@ export function Terminal({ onOpen, onCoffee, onRestart, onClose }: Props) {
   const screen = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    input.current!.focus({ preventScroll: true })
-  }, [])
-  useEffect(() => {
     // The window's body is what scrolls
     screen.current!.parentElement!.scrollTop = 1e6
   }, [lines])
@@ -57,7 +54,7 @@ export function Terminal({ onOpen, onCoffee, onRestart, onClose }: Props) {
         if (!arg) return 'Open what? Try: open vecs'
         const p = projects.find((q) => q.id === plain(arg) || plain(q.title) === plain(arg))
         if (p) onOpen('work', p.id)
-        else if (['work', 'about', 'skills', 'results', 'contact'].includes(arg)) onOpen(arg)
+        else if (['work', 'about', 'skills', 'results', 'terminal', 'contact'].includes(arg)) onOpen(arg)
         else return `I have not built "${arg}" yet.`
         return `Opening ${p?.title ?? arg}.`
       }
@@ -131,6 +128,7 @@ export function Terminal({ onOpen, onCoffee, onRestart, onClose }: Props) {
         <span aria-hidden="true">$</span>
         <input
           ref={input}
+          data-focus
           aria-label="Command"
           value={value}
           onChange={(e) => setValue(e.target.value)}

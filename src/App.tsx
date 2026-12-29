@@ -4,7 +4,7 @@ import { Hello } from './components/Hello'
 import { Icon } from './components/Icon'
 import { Terminal } from './components/Terminal'
 import { Wallpaper } from './components/Wallpaper'
-import { Window, type Frame } from './components/Window'
+import { Window, keep, type Frame } from './components/Window'
 import { popups } from './data/popups'
 import { site } from './data/site'
 
@@ -25,7 +25,10 @@ interface Open {
   frame: Frame
   z: number
   big: boolean
-  focus: boolean
+  /** Goes up each time the window should take keyboard focus. 0 means it never asked. */
+  focus: number
+  /** Dragged by hand, so it keeps its place when the screen changes size. */
+  moved?: boolean
 }
 
 const BAR = 38
@@ -51,9 +54,11 @@ function place(id: string): Frame {
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const phone = () => window.matchMedia('(max-width: 760px), (max-height: 500px)').matches
 
+const forget = () => history.replaceState(null, '', location.pathname + location.search)
+
 export default function App() {
   const depth = useRef(1)
-  const make = (id: string, focus: boolean): Open => ({ id, frame: place(id), z: ++depth.current, big: false, focus })
+  const make = (id: string, focus: boolean): Open => ({ id, frame: place(id), z: ++depth.current, big: false, focus: focus ? 1 : 0 })
   const [windows, setWindows] = useState<Open[]>(() => [make('hello', false)])
   const [project, setProject] = useState(projects[0].id)
   const [sky, setSky] = useState(() => document.documentElement.dataset.theme || 'light')
@@ -67,13 +72,15 @@ export default function App() {
 
   const show = useCallback((id: string, focus = true) => {
     setWindows((all) =>
-      all.some((w) => w.id === id) ? all.map((w) => (w.id === id ? { ...w, z: ++depth.current } : w)) : [...all, make(id, focus)],
+      all.some((w) => w.id === id) ? all.map((w) => (w.id === id ? { ...w, z: ++depth.current, focus: w.focus + (focus ? 1 : 0) } : w)) : [...all, make(id, focus)],
     )
   }, [])
 
   const close = useCallback((id: string) => {
     if (id === 'hello') met.current = true
-    if (id === 'work') history.replaceState(null, '', location.pathname + location.search)
+    // Otherwise a reload would bring back what was just closed.
+    const hash = location.hash.slice(1)
+    if (hash === id || (id === 'work' && projects.some((p) => p.id === hash))) forget()
     setWindows((all) => all.filter((w) => w.id !== id))
   }, [])
 
@@ -107,17 +114,26 @@ export default function App() {
     return () => window.removeEventListener('hashchange', read)
   }, [open])
 
-  const top = windows.reduce<Open | undefined>((a, b) => (!a || b.z > a.z ? b : a), undefined)
+  const highest = (all: Open[]) => all.reduce<Open | undefined>((a, b) => (!a || b.z > a.z ? b : a), undefined)
+  const top = highest(windows)
+  /** The app in use, which the dock marks. A popup on top of it does not change that. */
+  const active = highest(windows.filter((w) => apps[w.id]))?.id
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && top && close(top.id)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !e.repeat && !e.isComposing && top && close(top.id)
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [top, close])
 
   useEffect(() => {
     // A smaller screen must not strand a window outside it.
-    const fit = () => setWindows((all) => all.map((w) => ({ ...w, frame: place(w.id) })))
+    const fit = () =>
+      setWindows((all) =>
+        all.map((w) => {
+          const frame = place(w.id)
+          return { ...w, frame: w.moved ? { ...frame, ...keep(w.frame.x, w.frame.y, frame.w) } : frame }
+        }),
+      )
     window.addEventListener('resize', fit)
     const tick = () => setClock(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))
     tick()
@@ -142,10 +158,12 @@ export default function App() {
   }, [battery, charging])
 
   const restart = () => {
+    if (off) return
     busy.current = true
     met.current = true
     setOff(true)
     window.setTimeout(() => {
+      forget()
       setWindows([make('hello', false), make('restarted', true)])
       setOff(false)
     }, 2200)
@@ -226,7 +244,7 @@ export default function App() {
         <button type="button" className="name" onClick={() => open('hello')}>
           {site.name}
         </button>
-        <button type="button" className="battery" onClick={() => show('battery')} aria-label={`Developer battery, ${battery} percent`}>
+        <button type="button" className="battery" onClick={() => show(battery < 20 ? 'battery' : 'charged')} aria-label={`Developer battery, ${battery} percent`}>
           <span>Developer</span>
           <i>
             <b className={battery < 20 ? 'low' : ''} style={{ width: `${battery}%` }} />
@@ -265,7 +283,7 @@ export default function App() {
             big={w.big}
             focus={w.focus}
             onFocus={() => w !== top && change(w.id, { z: ++depth.current })}
-            onMove={(x, y) => change(w.id, { frame: { ...w.frame, x, y } })}
+            onMove={(x, y) => change(w.id, { frame: { ...w.frame, x, y }, moved: true })}
             onBig={() => change(w.id, { big: !w.big })}
             onClose={() => close(w.id)}
           >
@@ -276,7 +294,7 @@ export default function App() {
 
       <nav className="dock" aria-label="Apps">
         {dock.map((id) => (
-          <button key={id} type="button" className={windows.some((w) => w.id === id) ? 'running' : ''} onClick={() => open(id)}>
+          <button key={id} type="button" className={id === active ? 'active' : ''} aria-current={id === active} onClick={() => open(id)}>
             <Icon id={id} colour={apps[id].colour!} />
             {apps[id].title}
           </button>
