@@ -6,7 +6,7 @@ export const site = {
 }
 
 export const skills = [
-  { name: 'Systems', line: 'Close to the metal, where the interesting bugs live.', tools: ['C', 'C++', 'Rust', 'Linux', 'POSIX', 'CMake', 'Nix'] },
+  { name: 'Systems', line: 'Close to the metal, where the interesting bugs live.', tools: ['C', 'C++', 'Rust', 'Linux'] },
   { name: 'AI and ML', line: 'Models, retrieval and agents that do a real job.', tools: ['Python', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'LangChain', 'LangGraph', 'RAG'] },
   { name: 'Quant', line: 'Finding signal, then trying hard to prove it is noise.', tools: ['Alpha research', 'Backtesting', 'Market making', 'Pandas', 'NumPy', 'SciPy'] },
   { name: 'Software', line: 'Products people can open, use and rely on.', tools: ['TypeScript', 'React', 'Next.js', 'FastAPI', 'Flutter', 'Firebase', 'PostgreSQL', 'Java'] },
